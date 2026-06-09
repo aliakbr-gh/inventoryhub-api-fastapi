@@ -3,8 +3,8 @@ from fastapi import Depends
 from app.models.user import User
 from sqlalchemy.orm import Session
 from app.schemas.user import (UserCreate, UserResponse)
-from app.dependencies.get_current_user import require_roles
-from app.services.user_service import create_user, get_all_users
+from app.dependencies.require_roles import require_roles
+from app.services.user_service import create_user, get_all_users, get_user_by_id, update_user, delete_user
 from app.core.database import get_db
 
 router = APIRouter(
@@ -40,3 +40,32 @@ def get_users(
         page,
         limit
     )
+
+@router.get("/{user_id}", response_model=UserResponse)
+def get_user(
+    user_id: int,
+    db: Session = Depends(get_db)
+):
+    user = get_user_by_id(
+        db,
+        user_id
+    )
+
+    return user
+
+@router.put("/{user_id}", response_model=UserResponse)
+def update(
+    user_id: int,
+    payload: UserCreate,
+    db: Session = Depends(get_db),
+    # current_user = Depends(require_roles("admin"))
+):
+    return update_user(db, user_id, payload)
+
+@router.delete("/{user_id}")
+def remove(
+    user_id: int,
+    db: Session = Depends(get_db),
+    # current_user = Depends(require_roles("admin"))
+):
+    return delete_user(db, user_id)
