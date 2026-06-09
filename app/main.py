@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 
 from app.api.users import router as user_router
+from app.api.auth import router as auth
 
 from app.models.base import Base
 from app.models.user import User
@@ -13,6 +14,7 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI()
 
 app.include_router(user_router)
+app.include_router(auth)
 
 @app.get("/")
 def home():
