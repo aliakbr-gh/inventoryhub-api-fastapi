@@ -4,7 +4,7 @@ from app.models.user import User
 from sqlalchemy.orm import Session
 from app.schemas.user import (UserCreate, UserResponse)
 from app.dependencies.get_current_user import require_roles
-from app.services.user_service import create_user
+from app.services.user_service import create_user, get_all_users
 from app.core.database import get_db
 
 router = APIRouter(
@@ -28,3 +28,15 @@ def testAdmin(
     )
 ):
     return {"message": "adminroute"}
+
+@router.get("/")
+def get_users(
+    page: int = 1,
+    limit: int = 10,
+    db: Session = Depends(get_db)
+):
+    return get_all_users(
+        db,
+        page,
+        limit
+    )

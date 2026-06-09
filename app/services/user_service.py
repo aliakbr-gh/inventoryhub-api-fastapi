@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException
+from sqlalchemy import or_
 from fastapi.responses import JSONResponse
 from app.models.user import User
 # from sqlalchemy import text
@@ -55,3 +56,17 @@ def create_user(
     db.refresh(user)
 
     return user
+
+def get_all_users(
+    db: Session,
+    page: int,
+    limit: int
+):
+    offset = (page - 1) * limit
+
+    return (
+        db.query(User)
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
